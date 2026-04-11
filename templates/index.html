@@ -102,12 +102,45 @@
         color: #27ae60; 
         font-size: 18px; 
       } 
+
+      .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .header-container h1 {
+        margin: 0;
+        flex-grow: 1;
+      }
+
+      .logout-btn {
+        padding: 8px 16px;
+        background-color: #e74c3c;
+        border: none;
+        color: white;
+        font-weight: bold;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .logout-btn:hover {
+        background-color: #c0392b;
+      }
  
  
     </style> 
   </head> 
   <body> 
-    <h1>    Parkinson's Disease Prediction System</h1> 
+    <div class="header-container">
+      <h1>Parkinson's Disease Prediction System</h1>
+      <a href="/logout" class="logout-btn">Logout</a>
+    </div> 
     <div class="container"> 
       <form method="POST" action="/predict"> 
         {% set feature_names = [ "MDVP:Fo(Hz)", "MDVP:Fhi(Hz)", "MDVP:Flo(Hz)", 

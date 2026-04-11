@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Parkinson's Disease Predictor</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-size: 14px;
+        }
+
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border 0.3s ease;
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #667eea;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #5568d3;
+        }
+
+        .error {
+            background-color: #ffe6e6;
+            border-left: 4px solid #e74c3c;
+            color: #c0392b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .success {
+            background-color: #e6ffe6;
+            border-left: 4px solid #27ae60;
+            color: #1e7e34;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .toggle-text {
+            text-align: center;
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .toggle-link {
+            color: #667eea;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toggle-link:hover {
+            text-decoration: underline;
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        /* Payment Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hide forms when payment modal is active */
+        body.payment-mode .login-container {
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        body.payment-mode .modal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .modal-subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .payment-amount {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .payment-amount .amount {
+            font-size: 42px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .payment-amount .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .payment-features {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .payment-features h3 {
+            color: #2c3e50;
+            font-size: 16px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .payment-features ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .payment-features li {
+            color: #34495e;
+            font-size: 14px;
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .payment-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-pay {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-pay:hover {
+            background-color: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-cancel {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background-color: #c0392b;
+        }
+
+        .payment-note {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        /* Payment Methods Styles */
+        .payment-step {
+            width: 100%;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .payment-method {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-method:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .method-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .method-name {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .method-desc {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .btn-back {
+            width: 100%;
+            padding: 12px;
+            background-color: #7f8c8d;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-back:hover {
+            background-color: #6c7a89;
+        }
+
+        /* QR Code and Payment Details */
+        .payment-qr-section,
+        .upi-section,
+        .phonepe-section {
+            margin: 20px 0;
+        }
+
+        .qr-code-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .qr-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .qr-instruction {
+            margin-top: 15px;
+            color: #7f8c8d;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .payment-info-box {
+            background: #e8f5e9;
+            border-left: 4px solid #27ae60;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .payment-info-box p {
+            margin: 8px 0;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .upi-input-group {
+            margin: 20px 0;
+        }
+
+        .upi-input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .upi-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border 0.3s ease;
+        }
+
+        .upi-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .upi-note {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 8px;
+        }
+
+        .phonepe-box {
+            background: linear-gradient(135deg, #5f259f, #8b3ab8);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .phonepe-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .phonepe-text {
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1 id="form-title">🔐 Login</h1>
+        <p class="subtitle">Parkinson's Disease Prediction System</p>
+
+        {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="success">
+            {{ success }}
+        </div>
+        {% endif %}
+
+        <!-- Login Form -->
+        <div id="login-form" class="form-container active">
+            <form method="POST" action="/login">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" name="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" required placeholder="Enter your password">
+                </div>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <div class="toggle-text">
+                Don't have an account? <a href="#" class="toggle-link" onclick="toggleForm(event)">Sign Up</a>
+            </div>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signup-form" class="form-container">
+            <form method="POST" action="/signup">
+                <div class="form-group">
+                    <label for="signup-name">Full Name</label>
+                    <input type="text" id="signup-name" name="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-email">Email Address</label>
+                    <input type="email" id="signup-email" name="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" name="password" required placeholder="Create a password" minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-confirm">Confirm Password</label>
+                    <input type="password" id="signup-confirm" name="confirm_password" required placeholder="Confirm your password" minlength="6">
+                </div>
+
+                <button type="submit">Sign Up</button>
+            </form>
+
+            <div class="toggle-text">
+                Already have an account? <a href="#" class="toggle-link" onclick="toggleForm(event)">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <!-- Step 1: Payment Information -->
+            <div id="payment-info" class="payment-step">
+                <div class="modal-icon">💳</div>
+                <h2 class="modal-title">Payment Required</h2>
+                <p class="modal-subtitle">Complete payment to access the Parkinson's Disease Prediction System</p>
+                
+                <div class="payment-amount">
+                    <div class="label">One-time Fee</div>
+                    <div class="amount">₹200</div>
+                    <div class="label">For Disease Report Analysis</div>
+                </div>
+
+                <div class="payment-features">
+                    <h3>What You'll Get:</h3>
+                    <ul>
+                        <li>Unlimited disease predictions</li>
+                        <li>Detailed analysis reports</li>
+                        <li>Severity assessment</li>
+                        <li>Personalized recommendations</li>
+                        <li>Secure data storage</li>
+                    </ul>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-pay" onclick="showPaymentOptions()">Pay ₹200 & Continue</button>
+                    <button type="button" class="btn-cancel" onclick="cancelPayment()">Cancel</button>
+                </div>
+
+                <p class="payment-note">* Secure payment processing - Your data is safe with us</p>
+            </div>
+
+            <!-- Step 2: Payment Options -->
+            <div id="payment-options" class="payment-step" style="display: none;">
+                <div class="modal-icon">💰</div>
+                <h2 class="modal-title">Choose Payment Method</h2>
+                <p class="modal-subtitle">Select your preferred payment option</p>
+                
+                <div class="payment-methods">
+                    <div class="payment-method" onclick="selectPaymentMethod('upi')">
+                        <div class="method-icon">📱</div>
+                        <div class="method-name">UPI Payment</div>
+                        <div class="method-desc">Google Pay, BHIM, Paytm</div>
+                    </div>
+
+                    <div class="payment-method" onclick="selectPaymentMethod('phonepe')">
+                        <div class="method-icon">💜</div>
+                        <div class="method-name">PhonePe</div>
+                        <div class="method-desc">Pay using PhonePe app</div>
+                    </div>
+
+                    <div class="payment-method" onclick="selectPaymentMethod('qr')">
+                        <div class="method-icon">📲</div>
+                        <div class="method-name">QR Code</div>
+                        <div class="method-desc">Scan to pay instantly</div>
+                    </div>
+
+                    <div class="payment-method" onclick="selectPaymentMethod('card')">
+                        <div class="method-icon">💳</div>
+                        <div class="method-name">Debit/Credit Card</div>
+                        <div class="method-desc">Visa, MasterCard, Rupay</div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-back" onclick="backToPaymentInfo()">← Back</button>
+            </div>
+
+            <!-- Step 3: Payment Details (QR/UPI/PhonePe) -->
+            <div id="payment-details" class="payment-step" style="display: none;">
+                <div class="modal-icon">🔒</div>
+                <h2 class="modal-title" id="payment-method-title">Complete Payment</h2>
+                
+                <div class="payment-qr-section" id="qr-section" style="display: none;">
+                    <div class="qr-code-box">
+                        <div class="qr-placeholder">
+                            <div class="qr-code">
+                                <svg viewBox="0 0 200 200" width="200" height="200">
+                                    <!-- Simple QR code pattern -->
+                                    <rect width="200" height="200" fill="white"/>
+                                    <rect x="10" y="10" width="60" height="60" fill="black"/>
+                                    <rect x="20" y="20" width="40" height="40" fill="white"/>
+                                    <rect x="30" y="30" width="20" height="20" fill="black"/>
+                                    <rect x="130" y="10" width="60" height="60" fill="black"/>
+                                    <rect x="140" y="20" width="40" height="40" fill="white"/>
+                                    <rect x="150" y="30" width="20" height="20" fill="black"/>
+                                    <rect x="10" y="130" width="60" height="60" fill="black"/>
+                                    <rect x="20" y="140" width="40" height="40" fill="white"/>
+                                    <rect x="30" y="150" width="20" height="20" fill="black"/>
+                                    <rect x="90" y="90" width="20" height="20" fill="black"/>
+                                    <rect x="120" y="120" width="30" height="30" fill="black"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="qr-instruction">Scan QR code with any UPI app</p>
+                    </div>
+                    <div class="payment-info-box">
+                        <p><strong>Amount:</strong> ₹200</p>
+                        <p><strong>UPI ID:</strong> parkinsons@upi</p>
+                    </div>
+                </div>
+
+                <div class="upi-section" id="upi-section" style="display: none;">
+                    <div class="upi-input-group">
+                        <label>Enter your UPI ID</label>
+                        <input type="text" id="upi-id" placeholder="yourname@upi" class="upi-input">
+                        <p class="upi-note">Amount ₹200 will be deducted</p>
+                    </div>
+                </div>
+
+                <div class="phonepe-section" id="phonepe-section" style="display: none;">
+                    <div class="phonepe-box">
+                        <div class="phonepe-icon">💜</div>
+                        <p class="phonepe-text">Click below to open PhonePe app</p>
+                        <p class="payment-info-box"><strong>Amount:</strong> ₹200</p>
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-pay" onclick="proceedToSignup()">Confirm Payment</button>
+                    <button type="button" class="btn-cancel" onclick="backToPaymentMethods()">← Change Method</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Server-side variable injection
+        var showPaymentFlag = false;
+    </script>
+    {% if show_payment %}
+    <script>
+        showPaymentFlag = true;
+    </script>
+    {% endif %}
+
+    <script>
+        function toggleForm(event) {
+            event.preventDefault();
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const formTitle = document.getElementById('form-title');
+
+            // If on login page and clicking Sign Up, show payment modal first
+            if (loginForm.classList.contains('active')) {
+                showPaymentModal();
+            } else {
+                // If on signup page, go back to login
+                signupForm.classList.remove('active');
+                loginForm.classList.add('active');
+                formTitle.textContent = '🔐 Login';
+            }
+        }
+
+        function showPaymentModal() {
+            document.body.classList.add('payment-mode');
+            document.getElementById('payment-modal').classList.add('active');
+            // Reset to first step
+            document.getElementById('payment-info').style.display = 'block';
+            document.getElementById('payment-options').style.display = 'none';
+            document.getElementById('payment-details').style.display = 'none';
+        }
+
+        function showPaymentOptions() {
+            document.getElementById('payment-info').style.display = 'none';
+            document.getElementById('payment-options').style.display = 'block';
+        }
+
+        function backToPaymentInfo() {
+            document.getElementById('payment-options').style.display = 'none';
+            document.getElementById('payment-info').style.display = 'block';
+        }
+
+        function selectPaymentMethod(method) {
+            document.getElementById('payment-options').style.display = 'none';
+            document.getElementById('payment-details').style.display = 'block';
+            
+            // Hide all payment sections
+            document.getElementById('qr-section').style.display = 'none';
+            document.getElementById('upi-section').style.display = 'none';
+            document.getElementById('phonepe-section').style.display = 'none';
+            
+            // Show selected payment method
+            const titleEl = document.getElementById('payment-method-title');
+            
+            switch(method) {
+                case 'qr':
+                    titleEl.textContent = 'Scan QR Code';
+                    document.getElementById('qr-section').style.display = 'block';
+                    break;
+                case 'upi':
+                    titleEl.textContent = 'Enter UPI ID';
+                    document.getElementById('upi-section').style.display = 'block';
+                    break;
+                case 'phonepe':
+                    titleEl.textContent = 'Pay with PhonePe';
+                    document.getElementById('phonepe-section').style.display = 'block';
+                    break;
+                case 'card':
+                    titleEl.textContent = 'Card Payment';
+                    document.getElementById('upi-section').style.display = 'block';
+                    document.querySelector('.upi-input-group label').textContent = 'Enter Card Details';
+                    document.getElementById('upi-id').placeholder = 'Card Number';
+                    break;
+            }
+        }
+
+        function backToPaymentMethods() {
+            document.getElementById('payment-details').style.display = 'none';
+            document.getElementById('payment-options').style.display = 'block';
+        }
+
+        function cancelPayment() {
+            document.body.classList.remove('payment-mode');
+            document.getElementById('payment-modal').classList.remove('active');
+            // Reset to first step
+            document.getElementById('payment-info').style.display = 'block';
+            document.getElementById('payment-options').style.display = 'none';
+            document.getElementById('payment-details').style.display = 'none';
+        }
+
+        function proceedToSignup() {
+            // Hide payment modal
+            document.body.classList.remove('payment-mode');
+            document.getElementById('payment-modal').classList.remove('active');
+            
+            // Show signup form
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const formTitle = document.getElementById('form-title');
+            
+            loginForm.classList.remove('active');
+            signupForm.classList.add('active');
+            formTitle.textContent = '📝 Sign Up';
+            
+            // Show success message
+            alert('Payment of ₹200 confirmed! Please complete your registration.');
+        }
+
+        // Show payment modal if flag is set
+        if (showPaymentFlag) {
+            document.addEventListener('DOMContentLoaded', function() {
+                document.body.classList.add('payment-mode');
+                document.getElementById('payment-modal').classList.add('active');
+            });
+        }
+    </script>
+</body>
+</html>
